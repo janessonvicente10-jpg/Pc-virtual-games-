@@ -1,0 +1,37 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  # 1. Definição da Imagem Base (Ubuntu 22.04 LTS)
+  config.vm.box = "ubuntu/jammy64"
+
+  # 2. Configuração de Rede (IP fixo e Redirecionamento de Portas)
+  config.vm.network "private_network", ip: "192.168.56.10"
+  config.vm.network "forwarded_port", guest: 80, host: 8080
+
+  # 3. Configuração de Hardware no VirtualBox (2 vCPUs e 2GB de RAM)
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "Meu_PC_Virtual"
+    vb.memory = "2048"
+    vb.cpus = 2
+    vb.gui = false
+  end
+
+  # 4. Script de Build Automatizado (Atualiza o SO e instala pacotes essenciais)
+  config.vm.provision "shell", inline: <<-SHELL
+    set -e
+    echo "--- Iniciando o Build da Máquina Virtual ---"
+    
+    echo "--- Atualizando repositórios e pacotes do sistema ---"
+    apt-get update -y && apt-get upgrade -y
+    
+    echo "--- Instalando utilitários essenciais e servidor Nginx ---"
+    apt-get install -y curl git build-essential nginx
+    
+    echo "--- Configurando e iniciando o serviço Nginx ---"
+    systemctl start nginx
+    systemctl enable nginx
+    
+    echo "--- Build finalizado com sucesso! ---"
+  SHELL
+end
